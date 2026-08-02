@@ -466,9 +466,13 @@ async function submitForm(){
     });
     const result = await res.json();
     if(result.success){
-      showMsg('Tersimpan dengan ID ' + result.id + '. Membuka lembar cetak…', 'ok');
-      data.ID = result.id; data.Timestamp = new Date().toLocaleString('id-ID');
-      renderPrintSheet(data, true);
+      if(SESSION.role === 'Karyawan'){
+        showMsg('Tersimpan dengan ID ' + result.id + '. Membuka lembar cetak…', 'ok');
+        data.ID = result.id; data.Timestamp = new Date().toLocaleString('id-ID');
+        renderPrintSheet(data, true);
+      } else {
+        showMsg('Tersimpan dengan ID ' + result.id + '. Pengajuan sudah terkirim ke karyawan untuk diproses.', 'ok');
+      }
       setTimeout(() => { resetForm(); }, 400);
     } else if(result.message && result.message.includes('Sesi tidak valid')){
       showMsg(result.message, 'err'); doLogout();
@@ -497,7 +501,7 @@ async function loadList(){
     const isKaryawan = SESSION.role === 'Karyawan';
     container.innerHTML = `
       <table class="list-table">
-        <thead><tr><th>ID</th><th>Tanggal</th><th>Nama</th><th>Pengajuan</th>${isKaryawan?'<th>Diinput Oleh</th>':''}<th>Status</th><th></th></tr></thead>
+        <thead><tr><th>ID</th><th>Tanggal</th><th>Nama</th><th>Pengajuan</th>${isKaryawan?'<th>Diinput Oleh</th>':''}<th>Status</th>${isKaryawan?'<th></th>':''}</tr></thead>
         <tbody>
           ${result.data.map(row => `
             <tr>
@@ -507,7 +511,7 @@ async function loadList(){
               <td>Rp. ${row.Pengajuan}</td>
               ${isKaryawan?`<td style="font-size:12px;color:var(--ink-soft);">${row.DiinputOleh||''}</td>`:''}
               <td>${isKaryawan ? renderStatusSelect(row) : `<span class="status-pill status-${row.Status||'Baru'}">${row.Status||'Baru'}</span>`}</td>
-              <td><span class="print-link" onclick="openPrintById('${row.ID}')">Cetak</span></td>
+              ${isKaryawan?`<td><span class="print-link" onclick="openPrintById('${row.ID}')">Cetak</span></td>`:''}
             </tr>
           `).join('')}
         </tbody>
