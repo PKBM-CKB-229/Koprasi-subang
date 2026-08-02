@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prospek Pinjaman Baru — Simpan Pinjam</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF6EC; --paper-line:#E4DBC4; --ink:#2B2620; --ink-soft:#655E4E;
+    --green:#1F3A2E; --green-soft:#2E5041; --gold:#A9852C; --gold-soft:#D8C68B;
+    --red:#8B3A3A; --radius:2px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Inter',sans-serif;}
+  ::selection{background:var(--gold-soft);}
+
+  /* ===== Top bar ===== */
+  .topbar{background:var(--green);color:#F4EFDE;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--gold);}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand .seal{width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;font-size:15px;color:var(--gold);}
+  .brand h1{font-family:'Fraunces',serif;font-size:18px;margin:0;font-weight:600;letter-spacing:.2px;}
+  .brand p{margin:0;font-size:11px;color:var(--gold-soft);letter-spacing:.5px;text-transform:uppercase;}
+  .nav-tabs{display:flex;gap:6px;align-items:center;}
+  .nav-tabs button{background:transparent;border:1px solid rgba(244,239,222,.3);color:#F4EFDE;padding:8px 16px;border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:500;transition:.15s;}
+  .nav-tabs button.active{background:var(--gold);border-color:var(--gold);color:var(--green);font-weight:600;}
+  .nav-tabs button:hover:not(.active){border-color:var(--gold);}
+  .who{font-size:12px;color:var(--gold-soft);margin-right:6px;}
+  .role-badge{font-size:10.5px;padding:2px 8px;border-radius:10px;background:rgba(244,239,222,.15);text-transform:uppercase;letter-spacing:.4px;}
+
+  .wrap{max-width:880px;margin:0 auto;padding:32px 20px 80px;}
+
+  .ledger{background:#fff;border:1px solid var(--paper-line);box-shadow:0 1px 3px rgba(43,38,32,.08), 0 8px 24px rgba(43,38,32,.05);position:relative;}
+  .ledger::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:repeating-linear-gradient(180deg, var(--gold) 0 3px, transparent 3px 14px);}
+  .ledger-head{padding:26px 32px 20px 40px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:flex-end;}
+  .ledger-head h2{font-family:'Fraunces',serif;font-size:22px;margin:0 0 4px;font-weight:600;}
+  .ledger-head .sub{font-size:12.5px;color:var(--ink-soft);}
+  .ledger-head .idbox{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--green-soft);text-align:right;}
+  .form-body{padding:28px 32px 32px 40px;}
+
+  .section-label{font-family:'Fraunces',serif;font-weight:600;font-size:14px;color:var(--green);text-transform:uppercase;letter-spacing:.8px;margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--paper-line);}
+  .section-label:first-child{margin-top:0;}
+
+  .field-row{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin-bottom:12px;}
+  .field-row label{font-size:13.5px;color:var(--ink-soft);font-weight:500;}
+  .field-row input, .field-row textarea{width:100%;border:none;border-bottom:1.5px solid var(--paper-line);background:transparent;padding:7px 2px;font-size:14.5px;color:var(--ink);font-family:'Inter',sans-serif;}
+  .field-row input:focus, .field-row textarea:focus{outline:none;border-bottom-color:var(--gold);}
+  .field-row input:disabled{color:var(--ink-soft);}
+  .grid3{display:grid;grid-template-columns:1fr 90px 60px;gap:8px;align-items:center;}
+  .grid3 span{font-size:13px;color:var(--ink-soft);text-align:center;}
+
+  .berkas-list{display:grid;gap:8px;}
+  .berkas-item{display:grid;grid-template-columns:26px 1fr 110px 1fr;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--paper-line);}
+  .berkas-item .num{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold);}
+  .berkas-item .nama{font-size:13.5px;}
+  .berkas-item select{border:1px solid var(--paper-line);border-radius:var(--radius);padding:5px 6px;font-size:13px;background:#fff;font-family:'Inter',sans-serif;}
+  .berkas-item select.ada{border-color:var(--green-soft);color:var(--green-soft);font-weight:600;}
+  .berkas-item select.tidak{border-color:var(--red);color:var(--red);}
+  .berkas-item input.ket{border:none;border-bottom:1px solid var(--paper-line);background:transparent;font-size:12.5px;padding:4px 2px;}
+
+  .kontak-block{background:#FBF8F0;border:1px solid var(--paper-line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px;}
+  .kontak-block .k-title{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:var(--gold);font-weight:700;margin-bottom:8px;}
+
+  .tujuan-row{display:flex;gap:10px;align-items:center;margin-bottom:8px;}
+  .tujuan-row span.n{font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:13px;width:18px;}
+  .tujuan-row input{flex:1;border:none;border-bottom:1.5px solid var(--paper-line);padding:7px 2px;font-size:14.5px;font-family:'Inter',sans-serif;}
+
+  .nb-note{margin-top:22px;font-size:12.5px;color:var(--ink-soft);background:#FBF8F0;border-left:3px solid var(--gold);padding:12px 14px;line-height:1.5;}
+
+  .actions{display:flex;gap:10px;margin-top:28px;justify-content:flex-end;}
+  .btn{padding:11px 24px;border-radius:var(--radius);font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid transparent;font-family:'Inter',sans-serif;}
+  .btn-primary{background:var(--green);color:#F4EFDE;}
+  .btn-primary:hover{background:var(--green-soft);}
+  .btn-ghost{background:transparent;border-color:var(--paper-line);color:var(--ink-soft);}
+  .btn-ghost:hover{border-color:var(--ink-soft);}
+  .btn-sm{padding:6px 12px;font-size:12.5px;}
+
+  .msg{padding:10px 14px;border-radius:var(--radius);font-size:13.5px;margin-bottom:16px;display:none;}
+  .msg.ok{background:#EAF2EC;color:var(--green);border:1px solid var(--green-soft);display:block;}
+  .msg.err{background:#F6E9E9;color:var(--red);border:1px solid var(--red);display:block;}
+
+  .list-table{width:100%;border-collapse:collapse;background:#fff;}
+  .list-table th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink-soft);border-bottom:2px solid var(--ink);padding:10px 12px;}
+  .list-table td{padding:11px 12px;font-size:13.5px;border-bottom:1px solid var(--paper-line);}
+  .list-table tr:hover td{background:#FBF8F0;}
+  .id-tag{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--green-soft);}
+  .status-pill{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;display:inline-block;}
+  .status-Baru{background:#E7E2D3;color:var(--ink-soft);}
+  .status-Diproses{background:#EFE2B8;color:#7A5E12;}
+  .status-Disetujui{background:#DCEAE0;color:var(--green);}
+  .status-Ditolak{background:#F2DCDC;color:var(--red);}
+  .status-Cair{background:var(--green);color:#F4EFDE;}
+  .status-select{font-size:12px;padding:4px 6px;border-radius:var(--radius);border:1px solid var(--paper-line);font-family:'Inter',sans-serif;}
+  .print-link{color:var(--green);font-weight:600;cursor:pointer;font-size:13px;text-decoration:underline;}
+  .empty-state{padding:50px 20px;text-align:center;color:var(--ink-soft);font-size:14px;}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ===== AUTH SCREEN ===== */
+  #authScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .auth-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--paper-line);box-shadow:0 8px 24px rgba(43,38,32,.08);position:relative;}
+  .auth-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:repeating-linear-gradient(180deg, var(--gold) 0 3px, transparent 3px 14px);}
+  .auth-head{text-align:center;padding:32px 24px 20px;}
+  .auth-head .seal{width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-weight:700;font-size:18px;color:var(--gold);margin:0 auto 12px;}
+  .auth-head h1{font-family:'Fraunces',serif;font-size:20px;margin:0 0 4px;}
+  .auth-head p{margin:0;font-size:12.5px;color:var(--ink-soft);}
+  .role-toggle{display:flex;margin:0 24px 8px;border:1px solid var(--paper-line);border-radius:var(--radius);overflow:hidden;}
+  .role-toggle button{flex:1;padding:10px;background:#fff;border:none;font-size:13px;font-weight:600;cursor:pointer;color:var(--ink-soft);}
+  .role-toggle button.active{background:var(--green);color:#F4EFDE;}
+  .subtab-toggle{display:flex;gap:16px;margin:14px 24px 4px;border-bottom:1px solid var(--paper-line);}
+  .subtab-toggle button{background:none;border:none;padding:8px 2px;font-size:13px;color:var(--ink-soft);cursor:pointer;border-bottom:2px solid transparent;}
+  .subtab-toggle button.active{color:var(--green);border-bottom-color:var(--gold);font-weight:600;}
+  .auth-body{padding:16px 24px 28px;}
+  .auth-body .field-row{grid-template-columns:1fr;gap:4px;margin-bottom:14px;}
+  .auth-body label{font-size:12px;}
+  .auth-body input{border:1px solid var(--paper-line);border-radius:var(--radius);padding:9px 10px;font-size:14px;}
+  .auth-body input:focus{outline:none;border-color:var(--gold);}
+  .auth-body .btn{width:100%;padding:12px;margin-top:6px;}
+  .auth-form{display:none;}
+  .auth-form.active{display:block;}
+
+  #printSheet{display:none;}
+  @media print{
+    body *{visibility:hidden;}
+    .topbar,.actions,.msg{display:none !important;}
+    #printSheet, #printSheet *{visibility:visible;}
+    #printSheet{display:block;position:absolute;left:0;top:0;width:100%;font-family:'Inter',sans-serif;color:#000;padding:0;}
+  }
+  .psheet{padding:18px 26px;font-size:13px;line-height:1.7;color:#1a1a1a;}
+  .psheet h2{font-family:'Fraunces',serif;font-size:19px;margin:0 0 2px;text-align:center;}
+  .psheet .psub{text-align:center;font-size:11.5px;color:#555;margin-bottom:14px;}
+  .psheet hr{border:none;border-top:2px solid #1a1a1a;margin:10px 0 16px;}
+  .pline{display:flex;gap:8px;margin-bottom:5px;}
+  .pline .lbl{width:150px;flex-shrink:0;color:#444;}
+  .pline .val{flex:1;border-bottom:1px dotted #999;min-height:16px;}
+  .psec{font-weight:700;margin:16px 0 8px;text-transform:uppercase;font-size:12px;letter-spacing:.5px;border-bottom:1px solid #ccc;padding-bottom:3px;}
+  .pberkas-row{display:flex;gap:8px;font-size:12.5px;margin-bottom:3px;}
+  .pberkas-row .n{width:20px;color:#777;}
+  .pberkas-row .mark{width:34px;font-weight:700;}
+  @media screen{ .psheet{max-width:700px;margin:0 auto;background:#fff;border:1px solid #ccc;padding:30px 40px;} }
+</style>
+</head>
+<body>
+
+<!-- ===================== AUTH SCREEN ===================== -->
+<div id="authScreen">
+  <div class="auth-card">
+    <div class="auth-head">
+      <div class="seal">SP</div>
+      <h1>Simpan Pinjam</h1>
+      <p>Masuk untuk melanjutkan</p>
+    </div>
+    <div class="role-toggle">
+      <button id="roleTabKaryawan" onclick="switchRoleTab('Karyawan')">Karyawan</button>
+      <button id="roleTabClient" class="active" onclick="switchRoleTab('Client')">Client</button>
+    </div>
+    <div class="subtab-toggle" id="clientSubtabs">
+      <button id="subtabMasuk" class="active" onclick="switchAuthForm('loginForm')">Masuk</button>
+      <button id="subtabDaftar" onclick="switchAuthForm('registerForm')">Daftar</button>
+    </div>
+    <div class="auth-body">
+      <div class="msg" id="authMsg"></div>
+
+      <div id="loginForm" class="auth-form active">
+        <div class="field-row"><label>No HP</label><input id="loginHP" type="text" placeholder="08xxxxxxxxxx"></div>
+        <div class="field-row"><label>Password</label><input id="loginPass" type="password" placeholder="Password"></div>
+        <button class="btn btn-primary" onclick="doLogin()">Masuk</button>
+      </div>
+
+      <div id="registerForm" class="auth-form">
+        <div class="field-row"><label>Nama Lengkap</label><input id="regNama" type="text"></div>
+        <div class="field-row"><label>No HP</label><input id="regHP" type="text" placeholder="08xxxxxxxxxx"></div>
+        <div class="field-row"><label>Password</label><input id="regPass" type="password" placeholder="Minimal 6 karakter"></div>
+        <button class="btn btn-primary" onclick="doRegister()">Daftar sebagai Client</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP (after login) ===================== -->
+<div id="appScreen" style="display:none;">
+  <div class="topbar">
+    <div class="brand">
+      <div class="seal">SP</div>
+      <div><h1>Simpan Pinjam</h1><p>Prospek Pinjaman Baru</p></div>
+    </div>
+    <div class="nav-tabs">
+      <span class="who" id="whoLabel"></span>
+      <button id="tabForm" class="active" onclick="switchView('form')">Formulir</button>
+      <button id="tabList" onclick="switchView('list')">Riwayat</button>
+      <button onclick="doLogout()">Keluar</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <!-- FORM VIEW -->
+    <div id="viewForm" class="view active">
+      <div class="msg" id="formMsg"></div>
+      <div class="ledger">
+        <div class="ledger-head">
+          <div><h2>Prospek Pinjaman Baru</h2><div class="sub">Silahkan di isi dulu kak / Bapak / Ibu</div></div>
+          <div class="idbox">Formulir akan<br>tercatat otomatis</div>
+        </div>
+        <div class="form-body">
+          <div class="section-label">Data Pemohon</div>
+          <div class="field-row"><label>Nama</label><input id="f_nama" type="text" placeholder="Nama lengkap"></div>
+          <div class="field-row"><label>Alamat</label><input id="f_alamat" type="text" placeholder="Alamat domisili"></div>
+          <div class="field-row"><label>Di PT</label><input id="f_diPT" type="text" placeholder="Nama perusahaan tempat bekerja"></div>
+
+          <div class="section-label">Data Pinjaman</div>
+          <div class="field-row"><label>Pengajuan</label><input id="f_pengajuan" type="text" placeholder="Rp."></div>
+          <div class="field-row"><label>Tenor</label>
+            <div class="grid3">
+              <input id="f_tenorJumlah" type="text" placeholder="Rp. cicilan per bulan">
+              <span>X</span>
+              <input id="f_tenorX" type="text" placeholder="bulan">
+            </div>
+          </div>
+          <div class="field-row"><label>Saldo BPJS TK</label><input id="f_saldoBpjsTk" type="text" placeholder="Rp."></div>
+
+          <div class="section-label">Berkas Yang Tersedia <span style="font-weight:400;text-transform:none;color:var(--ink-soft);font-size:12px;">(pilih Ada / Tidak, isi keterangan bila perlu)</span></div>
+          <div class="berkas-list" id="berkasList"></div>
+          <div style="margin-top:14px;">
+            <div class="field-row"><label>Lainnya 1</label><input id="f_berkasLain1" type="text" placeholder="Berkas tambahan lain (jika ada)"></div>
+            <div class="field-row"><label>Lainnya 2</label><input id="f_berkasLain2" type="text" placeholder="Berkas tambahan lain (jika ada)"></div>
+          </div>
+
+          <div class="section-label">No. HP / WA Saudara atau Keluarga yang Bisa Dihubungi</div>
+          <div class="kontak-block">
+            <div class="k-title">Kontak 1</div>
+            <div class="field-row"><label>Nama</label><input id="f_k1nama" type="text"></div>
+            <div class="field-row"><label>HP / WA</label><input id="f_k1hp" type="text"></div>
+            <div class="field-row"><label>Hubungan</label><input id="f_k1hub" type="text"></div>
+          </div>
+          <div class="kontak-block">
+            <div class="k-title">Kontak 2</div>
+            <div class="field-row"><label>Nama</label><input id="f_k2nama" type="text"></div>
+            <div class="field-row"><label>HP / WA</label><input id="f_k2hp" type="text"></div>
+            <div class="field-row"><label>Hubungan</label><input id="f_k2hub" type="text" value="Orang Tua"></div>
+          </div>
+
+          <div class="section-label">Tujuan Mengajukan Pinjaman <span style="font-weight:400;text-transform:none;color:var(--red);font-size:12px;">(wajib diisi)</span></div>
+          <div class="tujuan-row"><span class="n">1.</span><input id="f_tujuan1" type="text" placeholder="mis. Dana talang masuk kerja adik ke PT"></div>
+          <div class="tujuan-row"><span class="n">2.</span><input id="f_tujuan2" type="text" placeholder="mis. Dana buat orang tua ke kampung"></div>
+          <div class="tujuan-row"><span class="n">3.</span><input id="f_tujuan3" type="text" placeholder="(opsional)"></div>
+
+          <div class="nb-note"><strong>Nb.</strong> Berkas yang ada di atas boleh difoto lalu dikirim sebelum pengambilan, atau bisa diantar ke kantor.</div>
+
+          <div class="actions">
+            <button class="btn btn-ghost" onclick="resetForm()">Bersihkan</button>
+            <button class="btn btn-primary" onclick="submitForm()">Simpan Pengajuan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIST VIEW -->
+    <div id="viewList" class="view">
+      <div class="ledger" style="padding:20px 24px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+          <h2 style="font-family:'Fraunces',serif;font-size:18px;margin:0;" id="listTitle">Riwayat Pengajuan</h2>
+          <button class="btn btn-ghost btn-sm" onclick="loadList()">Muat Ulang</button>
+        </div>
+        <div id="listContainer"><div class="empty-state">Memuat data…</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PRINT SHEET ===================== -->
+<div id="printSheet"><div class="psheet" id="psheetContent"></div></div>
+
+<script>
+/* ======= KONFIGURASI ======= */
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbzAjQfWIC0N6Sl7i-sVJTZf6YJbFwXyaAGZh-0OpHsn6q4ClEFs4MteHEAqFSY5k-Yz/exec'
+};
+const STATUS_OPTIONS = ['Baru','Diproses','Disetujui','Ditolak','Cair'];
+const BERKAS_ITEMS = [
+  { key:'SK', label:'Sk / Surat Keterangan' },
+  { key:'SlipGaji', label:'Slip Gaji Terakhir' },
+  { key:'SaldoJamsostek', label:'Saldo Jamsostek' },
+  { key:'KTP', label:'KTP' },
+  { key:'KK', label:'KK' },
+  { key:'AkteLahir', label:'Akte Lahir' },
+  { key:'Ijazah', label:'Ijazah Terakhir' },
+  { key:'BukuNikah', label:'Buku Nikah' },
+  { key:'BPKB', label:'BPKB' },
+  { key:'Sertifikat', label:'Sertifikat' },
+  { key:'Foto3x4', label:'Pas Foto 3x4 (1 lembar)' },
+];
+
+let SESSION = null; // { token, id, role, nama, noHP }
+
+/* ======= INIT ======= */
+window.addEventListener('DOMContentLoaded', () => {
+  renderBerkasList();
+  const saved = localStorage.getItem('sp_session');
+  if(saved){
+    try{
+      SESSION = JSON.parse(saved);
+      enterApp();
+    }catch(e){ localStorage.removeItem('sp_session'); }
+  }
+});
+
+/* ======= AUTH SCREEN LOGIC ======= */
+let currentRoleTab = 'Client';
+function switchRoleTab(role){
+  currentRoleTab = role;
+  document.getElementById('roleTabKaryawan').classList.toggle('active', role==='Karyawan');
+  document.getElementById('roleTabClient').classList.toggle('active', role==='Client');
+  document.getElementById('clientSubtabs').style.display = role==='Client' ? 'flex' : 'none';
+  switchAuthForm('loginForm');
+  showAuthMsg('','');
+}
+function switchAuthForm(formId){
+  document.getElementById('loginForm').classList.toggle('active', formId==='loginForm');
+  document.getElementById('registerForm').classList.toggle('active', formId==='registerForm');
+  document.getElementById('subtabMasuk').classList.toggle('active', formId==='loginForm');
+  document.getElementById('subtabDaftar').classList.toggle('active', formId==='registerForm');
+  showAuthMsg('','');
+}
+function showAuthMsg(text, type){
+  const el = document.getElementById('authMsg');
+  el.textContent = text; el.className = 'msg' + (type ? ' '+type : '');
+}
+
+async function doLogin(){
+  const noHP = document.getElementById('loginHP').value.trim();
+  const password = document.getElementById('loginPass').value;
+  if(!noHP || !password){ showAuthMsg('No HP dan password wajib diisi.', 'err'); return; }
+  showAuthMsg('Memeriksa akun…','');
+  try{
+    const res = await fetch(CONFIG.API_URL, {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action:'login', noHP, password })
+    });
+    const result = await res.json();
+    if(!result.success){ showAuthMsg(result.message, 'err'); return; }
+    if(currentRoleTab === 'Karyawan' && result.role !== 'Karyawan'){
+      showAuthMsg('Akun ini bukan akun karyawan.', 'err'); return;
+    }
+    if(currentRoleTab === 'Client' && result.role !== 'Client'){
+      showAuthMsg('Akun ini bukan akun client.', 'err'); return;
+    }
+    SESSION = { token: result.token, id: result.id, role: result.role, nama: result.nama, noHP: result.noHP };
+    localStorage.setItem('sp_session', JSON.stringify(SESSION));
+    enterApp();
+  }catch(err){ showAuthMsg('Gagal terhubung ke server: '+err.message, 'err'); }
+}
+
+async function doRegister(){
+  const nama = document.getElementById('regNama').value.trim();
+  const noHP = document.getElementById('regHP').value.trim();
+  const password = document.getElementById('regPass').value;
+  if(!nama || !noHP || !password){ showAuthMsg('Semua kolom wajib diisi.', 'err'); return; }
+  if(password.length < 6){ showAuthMsg('Password minimal 6 karakter.', 'err'); return; }
+  showAuthMsg('Mendaftarkan akun…','');
+  try{
+    const res = await fetch(CONFIG.API_URL, {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action:'register', nama, noHP, password })
+    });
+    const result = await res.json();
+    if(!result.success){ showAuthMsg(result.message, 'err'); return; }
+    SESSION = { token: result.token, id: result.id, role: result.role, nama: result.nama, noHP: result.noHP };
+    localStorage.setItem('sp_session', JSON.stringify(SESSION));
+    enterApp();
+  }catch(err){ showAuthMsg('Gagal terhubung ke server: '+err.message, 'err'); }
+}
+
+function doLogout(){
+  localStorage.removeItem('sp_session');
+  SESSION = null;
+  document.getElementById('appScreen').style.display = 'none';
+  document.getElementById('authScreen').style.display = 'flex';
+}
+
+function enterApp(){
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  document.getElementById('whoLabel').innerHTML = SESSION.nama + ' <span class="role-badge">'+SESSION.role+'</span>';
+  if(SESSION.role === 'Client'){
+    document.getElementById('f_nama').value = SESSION.nama;
+  }
+  switchView('form');
+}
+
+/* ======= BERKAS CHECKLIST ======= */
+function renderBerkasList(){
+  const wrap = document.getElementById('berkasList');
+  wrap.innerHTML = BERKAS_ITEMS.map((item, i) => `
+    <div class="berkas-item">
+      <span class="num">${i+1}.</span>
+      <span class="nama">${item.label}</span>
+      <select id="sel_${item.key}" class="tidak" onchange="onBerkasChange(this)">
+        <option value="T">Tidak Ada</option>
+        <option value="A">Ada</option>
+      </select>
+      <input class="ket" id="ket_${item.key}" placeholder="keterangan tambahan (opsional)">
+    </div>
+  `).join('');
+}
+function onBerkasChange(sel){
+  sel.classList.toggle('ada', sel.value === 'A');
+  sel.classList.toggle('tidak', sel.value === 'T');
+}
+
+/* ======= SWITCH VIEW ======= */
+function switchView(name){
+  document.getElementById('viewForm').classList.toggle('active', name==='form');
+  document.getElementById('viewList').classList.toggle('active', name==='list');
+  document.getElementById('tabForm').classList.toggle('active', name==='form');
+  document.getElementById('tabList').classList.toggle('active', name==='list');
+  document.getElementById('listTitle').textContent = SESSION.role === 'Karyawan' ? 'Riwayat Semua Pengajuan' : 'Riwayat Pengajuan Saya';
+  if(name==='list') loadList();
+}
+
+/* ======= FORM DATA ======= */
+function collectBerkasValue(key){
+  const status = document.getElementById('sel_'+key).value;
+  const ket = document.getElementById('ket_'+key).value.trim();
+  return ket ? `${status} - ${ket}` : status;
+}
+function val(id){ return document.getElementById(id).value.trim(); }
+
+function collectFormData(){
+  const data = {
+    nama: val('f_nama'), alamat: val('f_alamat'), diPT: val('f_diPT'),
+    pengajuan: val('f_pengajuan'), tenorJumlah: val('f_tenorJumlah'), tenorX: val('f_tenorX'),
+    saldoBpjsTk: val('f_saldoBpjsTk'),
+    berkasLain1: val('f_berkasLain1'), berkasLain2: val('f_berkasLain2'),
+    kontak1Nama: val('f_k1nama'), kontak1HP: val('f_k1hp'), kontak1Hubungan: val('f_k1hub'),
+    kontak2Nama: val('f_k2nama'), kontak2HP: val('f_k2hp'), kontak2Hubungan: val('f_k2hub'),
+    tujuan1: val('f_tujuan1'), tujuan2: val('f_tujuan2'), tujuan3: val('f_tujuan3'),
+  };
+  BERKAS_ITEMS.forEach(item => { data['berkas_'+item.key] = collectBerkasValue(item.key); });
+  return data;
+}
+
+function resetForm(){
+  document.querySelectorAll('#viewForm input').forEach(i => i.value = '');
+  document.getElementById('f_k2hub').value = 'Orang Tua';
+  if(SESSION.role === 'Client') document.getElementById('f_nama').value = SESSION.nama;
+  renderBerkasList();
+  showMsg('', '');
+}
+function showMsg(text, type){
+  const el = document.getElementById('formMsg');
+  el.textContent = text; el.className = 'msg' + (type ? ' '+type : '');
+}
+
+/* ======= SUBMIT ======= */
+async function submitForm(){
+  const data = collectFormData();
+  if(!data.nama || !data.alamat){ showMsg('Nama dan Alamat wajib diisi.', 'err'); return; }
+  if(!data.tujuan1){ showMsg('Tujuan mengajukan pinjaman wajib diisi (minimal 1).', 'err'); return; }
+  showMsg('Menyimpan data…', '');
+  try{
+    const res = await fetch(CONFIG.API_URL, {
+      method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action:'submitPengajuan', token: SESSION.token, data })
+    });
+    const result = await res.json();
+    if(result.success){
+      showMsg('Tersimpan dengan ID ' + result.id + '. Membuka lembar cetak…', 'ok');
+      data.ID = result.id; data.Timestamp = new Date().toLocaleString('id-ID');
+      renderPrintSheet(data, true);
+      setTimeout(() => { resetForm(); }, 400);
+    } else if(result.message && result.message.includes('Sesi tidak valid')){
+      showMsg(result.message, 'err'); doLogout();
+    } else {
+      showMsg('Gagal menyimpan: ' + result.message, 'err');
+    }
+  }catch(err){ showMsg('Gagal terhubung ke server: ' + err.message, 'err'); }
+}
+
+/* ======= LIST / RIWAYAT ======= */
+async function loadList(){
+  const container = document.getElementById('listContainer');
+  container.innerHTML = '<div class="empty-state">Memuat data…</div>';
+  try{
+    const res = await fetch(CONFIG.API_URL + '?action=list&token=' + encodeURIComponent(SESSION.token));
+    const result = await res.json();
+    if(!result.success){
+      container.innerHTML = '<div class="empty-state">'+result.message+'</div>';
+      if(result.message && result.message.includes('Sesi tidak valid')) doLogout();
+      return;
+    }
+    if(!result.data.length){
+      container.innerHTML = '<div class="empty-state">Belum ada pengajuan tercatat.</div>';
+      return;
+    }
+    const isKaryawan = SESSION.role === 'Karyawan';
+    container.innerHTML = `
+      <table class="list-table">
+        <thead><tr><th>ID</th><th>Tanggal</th><th>Nama</th><th>Pengajuan</th>${isKaryawan?'<th>Diinput Oleh</th>':''}<th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${result.data.map(row => `
+            <tr>
+              <td class="id-tag">${row.ID}</td>
+              <td>${row.Timestamp}</td>
+              <td>${row.Nama}</td>
+              <td>Rp. ${row.Pengajuan}</td>
+              ${isKaryawan?`<td style="font-size:12px;color:var(--ink-soft);">${row.DiinputOleh||''}</td>`:''}
+              <td>${isKaryawan ? renderStatusSelect(row) : `<span class="status-pill status-${row.Status||'Baru'}">${row.Status||'Baru'}</span>`}</td>
+              <td><span class="print-link" onclick="openPrintById('${row.ID}')">Cetak</span></td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`;
+  }catch(err){ container.innerHTML = '<div class="empty-state">Gagal memuat data: '+err.message+'</div>'; }
+}
+
+function renderStatusSelect(row){
+  const opts = STATUS_OPTIONS.map(s => `<option value="${s}" ${s===(row.Status||'Baru')?'selected':''}>${s}</option>`).join('');
+  return `<select class="status-select" onchange="changeStatus('${row.ID}', this.value)">${opts}</select>`;
+}
+
+async function changeStatus(id, status){
+  try{
+    const res = await fetch(CONFIG.API_URL, {
+      method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({ action:'updateStatus', token: SESSION.token, id, status })
+    });
+    const result = await res.json();
+    if(!result.success){ alert('Gagal mengubah status: '+result.message); loadList(); }
+  }catch(err){ alert('Gagal terhubung ke server: '+err.message); }
+}
+
+async function openPrintById(id){
+  try{
+    const res = await fetch(CONFIG.API_URL + '?action=get&id=' + encodeURIComponent(id) + '&token=' + encodeURIComponent(SESSION.token));
+    const result = await res.json();
+    if(result.success) renderPrintSheet(result.data, true);
+    else alert(result.message || 'Data tidak ditemukan.');
+  }catch(err){ alert('Gagal memuat data: ' + err.message); }
+}
+
+/* ======= RENDER LEMBAR CETAK ======= */
+function renderPrintSheet(d, autoprint){
+  const berkasRows = BERKAS_ITEMS.map((item, i) => {
+    const raw = d['berkas_'+item.key] || d['Berkas_'+item.key] || 'T';
+    const mark = raw.startsWith('A') ? 'A (Ada)' : 'T (Tidak Ada)';
+    const ket = raw.includes(' - ') ? raw.split(' - ').slice(1).join(' - ') : '';
+    return `<div class="pberkas-row"><span class="n">${i+1}.</span><span>${item.label}</span><span class="mark">${mark}</span><span>${ket}</span></div>`;
+  }).join('');
+
+  const html = `
+    <h2>PROSPEK PINJAMAN BARU</h2>
+    <div class="psub">No. ${d.ID || d.id || '-'} &middot; ${d.Timestamp || d.timestamp || ''} &middot; Diinput oleh: ${d.DiinputOleh||'-'}</div>
+    <hr>
+    <div class="pline"><span class="lbl">Nama</span><span class="val">${d.Nama||d.nama||''}</span></div>
+    <div class="pline"><span class="lbl">Alamat</span><span class="val">${d.Alamat||d.alamat||''}</span></div>
+    <div class="pline"><span class="lbl">Di PT</span><span class="val">${d.DiPT||d.diPT||''}</span></div>
+
+    <div class="psec">Data Pinjaman</div>
+    <div class="pline"><span class="lbl">Pengajuan</span><span class="val">Rp. ${d.Pengajuan||d.pengajuan||''}</span></div>
+    <div class="pline"><span class="lbl">Tenor</span><span class="val">Rp. ${d.TenorJumlah||d.tenorJumlah||''} &nbsp;X&nbsp; ${d.TenorX||d.tenorX||''} bulan</span></div>
+    <div class="pline"><span class="lbl">Saldo BPJS TK</span><span class="val">Rp. ${d.SaldoBPJSTK||d.saldoBpjsTk||''}</span></div>
+    <div class="pline"><span class="lbl">Status</span><span class="val">${d.Status||'Baru'}</span></div>
+
+    <div class="psec">Berkas yang Tersedia</div>
+    ${berkasRows}
+    <div class="pline"><span class="lbl">Lainnya 1</span><span class="val">${d.BerkasLain1||d.berkasLain1||''}</span></div>
+    <div class="pline"><span class="lbl">Lainnya 2</span><span class="val">${d.BerkasLain2||d.berkasLain2||''}</span></div>
+
+    <div class="psec">Kontak yang Bisa Dihubungi</div>
+    <div class="pline"><span class="lbl">1. Nama</span><span class="val">${d.Kontak1_Nama||d.kontak1Nama||''}</span></div>
+    <div class="pline"><span class="lbl">    HP / WA</span><span class="val">${d.Kontak1_HP||d.kontak1HP||''}</span></div>
+    <div class="pline"><span class="lbl">    Hubungan</span><span class="val">${d.Kontak1_Hubungan||d.kontak1Hubungan||''}</span></div>
+    <div class="pline"><span class="lbl">2. Nama</span><span class="val">${d.Kontak2_Nama||d.kontak2Nama||''}</span></div>
+    <div class="pline"><span class="lbl">    HP / WA</span><span class="val">${d.Kontak2_HP||d.kontak2HP||''}</span></div>
+    <div class="pline"><span class="lbl">    Hubungan</span><span class="val">${d.Kontak2_Hubungan||d.kontak2Hubungan||''}</span></div>
+
+    <div class="psec">Tujuan Mengajukan Pinjaman</div>
+    <div class="pline"><span class="lbl">1.</span><span class="val">${d.Tujuan1||d.tujuan1||''}</span></div>
+    <div class="pline"><span class="lbl">2.</span><span class="val">${d.Tujuan2||d.tujuan2||''}</span></div>
+    <div class="pline"><span class="lbl">3.</span><span class="val">${d.Tujuan3||d.tujuan3||''}</span></div>
+
+    <div style="margin-top:20px;font-size:11.5px;color:#555;">Nb. Berkas yang ada di atas boleh difoto lalu dikirim sebelum pengambilan, atau bisa diantar ke kantor.</div>
+    <div style="display:flex;justify-content:space-between;margin-top:50px;font-size:12.5px;">
+      <div style="text-align:center;">Pemohon<br><br><br>( ${d.Nama||d.nama||'........................'} )</div>
+      <div style="text-align:center;">Petugas<br><br><br>( ........................ )</div>
+    </div>
+  `;
+  document.getElementById('psheetContent').innerHTML = html;
+  document.getElementById('printSheet').style.display = 'block';
+  if(autoprint) setTimeout(() => window.print(), 200);
+}
+</script>
+</body>
+</html>
